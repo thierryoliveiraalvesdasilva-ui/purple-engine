@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="2">
+  <title>Build Android — 100%</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 0%, #1d2440, #0b0e17 70%);
+      color: #eef2ff; font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    .card {
+      width: min(720px, 92vw); padding: 34px 38px; border-radius: 20px;
+      background: rgba(18, 23, 40, .88); border: 1px solid #2c3557;
+      box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    }
+    h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .2px; }
+    .sub { color: #9aa6cc; margin-bottom: 26px; font-size: 13px; }
+    .pct { font-size: 64px; font-weight: 800; line-height: 1; margin-bottom: 18px; }
+    .pct span { font-size: 24px; color: #9aa6cc; font-weight: 600; }
+    .bar { height: 22px; border-radius: 999px; background: #0a0d18; overflow: hidden; border: 1px solid #2c3557; }
+    .fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #7c5cff, #22d3ee, #34d399);
+      box-shadow: 0 0 24px rgba(34,211,238,.45);
+      transition: width .45s ease;
+    }
+    .grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 24px; }
+    .item { background: #0d1222; border: 1px solid #232b47; border-radius: 12px; padding: 14px; }
+    .item b { display: block; font-size: 20px; color: #fff; }
+    .item small { color: #8f9bc0; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .stage { margin-top: 22px; color: #a5b4fc; font-weight: 600; }
+    .foot { margin-top: 10px; color: #69739a; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Compilação Android</h1>
+    <div class="sub">Build debug · ARM64 · atualização automática a cada 2s</div>
+    <div class="pct">100<span>%</span></div>
+    <div class="bar"><div class="fill" style="width:100%"></div></div>
+    <div class="grid">
+      <div class="item"><b>4491</b><small>objetos</small></div>
+      <div class="item"><b>4322</b><small>fontes C++</small></div>
+      <div class="item"><b>13m 49s</b><small>decorrido</small></div>
+    </div>
+    <div class="stage">Build encerrada</div>
+    <div class="foot">Feche esta aba quando terminar. O APK fica em export/debug/android/bin/…</div>
+  </div>
+</body>
+</html>
