@@ -5,7 +5,6 @@ import flixel.group.FlxSpriteGroup;
 import flixel.util.FlxSort;
 import flixel.util.FlxTimer;
 import funkin.data.freeplay.album.AlbumRegistry;
-import funkin.graphics.FunkinSprite;
 import funkin.util.SortUtil;
 
 /**

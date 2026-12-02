@@ -115,6 +115,7 @@ class Save implements ConsoleClass
         audioVisualOffset: 0,
         unlockedFramerate: false,
         enabledDiscordRPC: true,
+        language: Language.ENGLISH,
         screenshot: {
           shouldHideMouse: true,
           fancyPreview: true,
@@ -1212,6 +1213,12 @@ typedef SaveDataOptions =
    * @default `true`
    */
   var enabledDiscordRPC:Bool;
+
+  /**
+   * Language code used by the game menus.
+   * @default `en`
+   */
+  var language:String;
 
   /**
    * Screenshot options

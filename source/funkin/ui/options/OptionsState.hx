@@ -4,10 +4,10 @@ import funkin.ui.Page.PageName;
 import funkin.ui.transition.LoadingState;
 import funkin.ui.TextMenuList;
 import funkin.ui.TextMenuList.TextMenuItem;
+#if !mobile
 import funkin.ui.debug.DebugMenuSubState;
+#end
 import flixel.math.FlxPoint;
-import funkin.ui.TextMenuList;
-import funkin.ui.TextMenuList.TextMenuItem;
 import flixel.FlxSprite;
 import flixel.FlxObject;
 import flixel.FlxSubState;
@@ -18,9 +18,6 @@ import funkin.ui.mainmenu.MainMenuState;
 import funkin.ui.MusicBeatState;
 import funkin.graphics.shaders.HSVShader;
 import funkin.input.Controls;
-#if FEATURE_NEWGROUNDS
-import funkin.api.newgrounds.NewgroundsClient;
-#end
 #if mobile
 import funkin.util.TouchUtil;
 import funkin.mobile.ui.FunkinBackButton;
@@ -49,14 +46,13 @@ class OptionsState extends MusicBeatState
   public var drumsBG:FunkinSound;
 
   public static var rememberedSelectedIndex:Int = 0;
+  public static var reopenLanguagePage:Bool = false;
 
   override function create():Void
   {
     instance = this;
 
     persistentUpdate = true;
-
-    drumsBG = FunkinSound.load(Paths.music('offsetsLoop/drumsLoop'), 0, true, false, false, false);
 
     var menuBG = new FlxSprite().loadGraphic(Paths.image('menuBG'));
     var hsv = new HSVShader(-0.6, 0.9, 3.6);
@@ -72,6 +68,7 @@ class OptionsState extends MusicBeatState
 
     var options:OptionsMenu = optionsCodex.addPage(Options, new OptionsMenu());
     var preferences:PreferencesMenu = optionsCodex.addPage(Preferences, new PreferencesMenu());
+    var languageMenu:LanguageMenu = optionsCodex.addPage(LanguagePage, new LanguageMenu());
     var controls:ControlsMenu = optionsCodex.addPage(Controls, new ControlsMenu());
     #if FEATURE_LAG_ADJUSTMENT
     var offsets:OffsetMenu = optionsCodex.addPage(Offsets, new OffsetMenu());
@@ -86,6 +83,7 @@ class OptionsState extends MusicBeatState
       options.onExit.add(exitToMainMenu);
       controls.onExit.add(exitControls);
       preferences.onExit.add(optionsCodex.switchPage.bind(Options));
+      languageMenu.onExit.add(optionsCodex.switchPage.bind(Options));
       #if FEATURE_LAG_ADJUSTMENT
       offsets.onExit.add(exitOffsets);
       #end
@@ -103,6 +101,12 @@ class OptionsState extends MusicBeatState
       #end
     }
 
+    if (reopenLanguagePage)
+    {
+      reopenLanguagePage = false;
+      optionsCodex.setPage(LanguagePage);
+    }
+
     super.create();
 
     // Let Lua scripts contribute options after the native pages exist.
@@ -114,9 +118,19 @@ class OptionsState extends MusicBeatState
     #end
   }
 
+  /**
+   * Offset calibration uses a second audio track. Load it only when the user
+   * opens that page, so the Options screen does not keep it in RAM on mobile.
+   */
+  public function ensureOffsetsMusic():Void
+  {
+    if (drumsBG != null) return;
+    drumsBG = FunkinSound.load(Paths.music('offsetsLoop/drumsLoop'), 0, true, false, false, false);
+  }
+
   function exitOffsets():Void
   {
-    if (drumsBG.volume > 0)
+    if (drumsBG != null && drumsBG.volume > 0)
     {
       drumsBG.fadeOut(0.5, 0);
     }
@@ -149,6 +163,19 @@ class OptionsState extends MusicBeatState
     FlxG.keys.enabled = false;
     FlxG.switchState(() -> new MainMenuState());
   }
+
+  override public function destroy():Void
+  {
+    // Pages are destroyed by super.destroy(), so let them release the offset
+    // track first and only then dispose the lazily loaded sound.
+    super.destroy();
+
+    if (drumsBG != null)
+    {
+      drumsBG.destroy();
+      drumsBG = null;
+    }
+  }
 }
 
 /**
@@ -174,26 +201,28 @@ class OptionsMenu extends Page<OptionsMenuPageName>
     super();
     add(items = new TextMenuList());
 
-    createItem('PREFERENCES', function() codex.switchPage(Preferences));
+    createItem(Language.get('options.preferences'), function() codex.switchPage(Preferences));
+    createItem(Language.get('options.language'), function() codex.switchPage(LanguagePage));
     #if mobile
     if (ControlsHandler.hasExternalInputDevice)
     #end
-    createItem('CONTROLS', function() codex.switchPage(Controls));
+    createItem(Language.get('options.controls'), function() codex.switchPage(Controls));
     // createItem("CONTROL SCHEMES", function() {
     //   FlxG.state.openSubState(new ControlsSchemeMenu());
     // });
     #if FEATURE_LAG_ADJUSTMENT
-    createItem('LAG ADJUSTMENT', function()
+    createItem(Language.get('options.lagAdjustment'), function()
     {
       var switchToOffsets = function()
       {
+        OptionsState.instance.ensureOffsetsMusic();
         FunkinSound.playMusic('offsetsLoop', {
           startingVolume: 0,
           overrideExisting: true,
           restartTrack: true,
           loop: true
         });
-        OptionsState.instance.drumsBG.play(true);
+        if (OptionsState.instance.drumsBG != null) OptionsState.instance.drumsBG.play(true);
         FlxG.sound.music.fadeIn(1, 1);
         codex.switchPage(Offsets);
       };
@@ -212,57 +241,23 @@ class OptionsMenu extends Page<OptionsMenuPageName>
     });
     #end
     // The official Android build hides the editors behind the desktop-only
-    // debug key. This fork exposes the same editor menu on every non-web build.
-    #if !web
-    createItem('OPEN EDITORS', openEditors);
+    // debug key. This fork exposes the editor menu on desktop, but never on mobile:
+    // the item is not created there, so it cannot be shown or clicked.
+    #if (!web && !mobile)
+    createItem(Language.get('options.editors'), openEditors);
     #end
     #if FEATURE_MOBILE_IAP
-    createItem('RESTORE PURCHASES', function()
+    createItem(Language.get('options.restorePurchases'), function()
     {
       InAppPurchasesUtil.restorePurchases();
     });
     #end
     #if android
-    createItem('OPEN DATA FOLDER', function()
+    createItem(Language.get('options.openDataFolder'), function()
     {
       funkin.external.android.DataFolderUtil.openDataFolder();
     });
     #end
-    #if FEATURE_NEWGROUNDS
-    if (NewgroundsClient.instance.isLoggedIn())
-    {
-      createItem('LOGOUT OF NG', function()
-      {
-        NewgroundsClient.instance.logout(function()
-        {
-          // Reset the options menu when logout succeeds.
-          // This means the login option will be displayed.
-          FlxG.resetState();
-        }, function()
-        {
-          FlxG.log.warn('Newgrounds logout failed!');
-        });
-      });
-    }
-    else
-    {
-      createItem('LOGIN TO NG', function()
-      {
-        NewgroundsClient.instance.login(function()
-        {
-          // Reset the options menu when login succeeds.
-          // This means the logout option will be displayed.
-          // NOTE: If the user presses login and opens the browser,
-          // then navigates the UI
-          FlxG.resetState();
-        }, function()
-        {
-          FlxG.log.warn('Newgrounds login failed!');
-        });
-      });
-    }
-    #end
-
     // Create an object for the camera to track.
     camFocusPoint = new FlxObject(0, 0, 140, 70);
     add(camFocusPoint);
@@ -283,32 +278,34 @@ class OptionsMenu extends Page<OptionsMenuPageName>
     #end
   }
 
+  #if !mobile
   function openEditors():Void
   {
     FunkinSound.playOnce(Paths.sound('confirmMenu'));
     FlxG.state.openSubState(new DebugMenuSubState());
   }
+  #end
 
   public function addSaveDataOptionsItem(saveDataMenu:SaveDataMenu):Void
   {
     // no need to show an entire new menu for just one option
     if (saveDataMenu.hasMultipleOptions())
     {
-      createItem('SAVE DATA OPTIONS', function()
+      createItem(Language.get('options.saveData'), function()
       {
         codex.switchPage(SaveData);
       });
     }
     else
     {
-      createItem('CLEAR SAVE DATA', saveDataMenu.openSaveDataPrompt);
+      createItem(Language.get('options.clearSaveData'), saveDataMenu.openSaveDataPrompt);
     }
   }
 
   public function addExitItem():Void
   {
     #if NO_FEATURE_TOUCH_CONTROLS
-    createItem('EXIT', exit);
+    createItem(Language.get('options.exit'), exit);
     #else
     backButton = new FunkinBackButton(FlxG.width - 230, FlxG.height - 200, exit, 1.0);
     backButton.onConfirmStart.add(function()
@@ -370,6 +367,7 @@ enum abstract OptionsMenuPageName(String) to PageName
   public var Colors = 'colors';
   public var Mods = 'mods';
   public var Preferences = 'preferences';
+  public var LanguagePage = 'language';
   public var Offsets = 'offsets';
   public var SaveData = 'saveData';
 }

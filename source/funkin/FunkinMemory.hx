@@ -34,8 +34,17 @@ class FunkinMemory
 
     for (file in allImages)
     {
+      var isEditorUi:Bool = file.contains('chart-editor');
+
+      // Mobile does not expose the editor menu. Keep those textures out of the
+      // permanent cache so weak devices do not pay for them at startup; they
+      // still load normally if an editor is opened directly.
+      #if mobile
+      if (file.contains('character-editor') || file.contains('stage-editor')) isEditorUi = true;
+      #end
+
       if (!(file.endsWith('.png') #if FEATURE_COMPRESSED_TEXTURES || file.endsWith('.astc') #end)
-        || file.contains('chart-editor')
+        || isEditorUi
         || !file.contains('ui/'))
       {
         continue;
@@ -61,6 +70,10 @@ class FunkinMemory
     permanentCacheTexture(Paths.image('fonts/default', null));
     permanentCacheTexture(Paths.image('fonts/freeplay-clear', null));
 
+    // Copy once after the loop instead of once per texture. The old behavior
+    // allocated a new map for every cached image during startup.
+    currentCachedTextures = permanentCachedTextures.copy();
+
     var allSounds:Array<String> = Assets.list(AssetType.SOUND);
 
     for (file in allSounds)
@@ -85,8 +98,11 @@ class FunkinMemory
     permanentCacheSound(Paths.sound('soundtray/VolMAX'));
     permanentCacheSound(Paths.sound('soundtray/Volup'));
     permanentCacheSound(Paths.music('freakyMenu/freakyMenu'));
+    #if !mobile
+    // Offset calibration audio is loaded on demand on mobile.
     permanentCacheSound(Paths.music('offsetsLoop/offsetsLoop'));
     permanentCacheSound(Paths.music('offsetsLoop/drumsLoop'));
+    #end
     permanentCacheSound(Paths.sound('missnote1', 'shared'));
     permanentCacheSound(Paths.sound('missnote2', 'shared'));
     permanentCacheSound(Paths.sound('missnote3', 'shared'));
@@ -160,7 +176,6 @@ class FunkinMemory
     graphic.persist = true;
     permanentCachedTextures.set(key, graphic);
     forceRender(graphic);
-    currentCachedTextures = permanentCachedTextures.copy();
   }
 
   public static function getCachedGraphic(path:String):Null<FlxGraphic>
@@ -222,8 +237,13 @@ class FunkinMemory
       FlxG.bitmap._cache = new Map();
     }
 
+    // Snapshot the keys first: removing entries from the live bitmap cache while
+    // iterating it can skip graphics or corrupt the iterator on some targets.
+    var bitmapKeys:Array<String> = [];
     @:privateAccess
-    for (key in FlxG.bitmap._cache.keys())
+    for (key in FlxG.bitmap._cache.keys()) bitmapKeys.push(key);
+
+    for (key in bitmapKeys)
     {
       var obj:Null<FlxGraphic> = FlxG.bitmap.get(key);
 
@@ -238,9 +258,11 @@ class FunkinMemory
         {
           if (key.contains(purgeEntry))
           {
+            @:privateAccess
             FlxG.bitmap.removeKey(key);
             obj.persist = false;
             obj.destroy();
+            break;
           }
         }
       }

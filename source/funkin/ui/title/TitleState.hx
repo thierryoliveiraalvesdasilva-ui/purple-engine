@@ -45,7 +45,10 @@ class TitleState extends MusicBeatState
     swagShader = new ColorSwap();
 
     curWacky = FlxG.random.getObject(getIntroTextShit());
+    #if !mobile
+    // The ringtone is a cheat/attract extra; mobile loads it only when used.
     funkin.FunkinMemory.cacheSound(Paths.music('girlfriendsRingtone/girlfriendsRingtone'));
+    #end
 
     // DEBUG BULLSHIT
 

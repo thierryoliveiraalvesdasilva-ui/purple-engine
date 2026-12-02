@@ -835,10 +835,11 @@ class Project extends HXProject
     HARDCODED_CREDITS.apply(this, true);
     UNLOCK_EVERYTHING.apply(this, true);
 
-    // Should be true only on web builds.
-    // Enabling embedding and preloading is required to preload assets properly.
+    // Should be true only on desktop builds.
+    // Enabling embedding and preloading is required on web; mobile loads level/song
+    // libraries on demand so 2GB RAM devices do not OOM during startup.
     EMBED_ASSETS.apply(this, isWeb());
-    PRELOAD_ALL.apply(this, !isWeb());
+    PRELOAD_ALL.apply(this, !isWeb() && !isMobile());
 
     // Should default to true on workspace builds and false on release builds.
     REDIRECT_ASSETS_FOLDER.apply(this, isDebug() && isDesktop());
@@ -889,14 +890,14 @@ class Project extends HXProject
     FEATURE_NEWGROUNDS_AUTOLOGIN.apply(this, FEATURE_NEWGROUNDS.isEnabled(this) && isWeb());
     FEATURE_NEWGROUNDS_EVENTS.apply(this, FEATURE_NEWGROUNDS.isEnabled(this));
 
-    // The keyboard debug shortcut stays desktop-only, but the editor menu is
-    // available on mobile through Options -> OPEN EDITORS. Web builds keep the
-    // editors disabled because their file pickers need filesystem access.
+    // The keyboard debug shortcut, Options -> OPEN EDITORS, and editor states stay
+    // desktop-only. Disabling editors and HaxeUI on mobile cuts binary size and
+    // startup RAM significantly for 2GB devices without removing any gameplay content.
     FEATURE_DEBUG_MENU.apply(this, !(isWeb() || isMobile()));
-    FEATURE_ANIMATION_EDITOR.apply(this, !isWeb());
-    FEATURE_CHART_EDITOR.apply(this, !isWeb());
-    FEATURE_STAGE_EDITOR.apply(this, !isWeb());
-    FEATURE_CHARACTER_EDITOR.apply(this, !isWeb());
+    FEATURE_ANIMATION_EDITOR.apply(this, !(isWeb() || isMobile()));
+    FEATURE_CHART_EDITOR.apply(this, !(isWeb() || isMobile()));
+    FEATURE_STAGE_EDITOR.apply(this, !(isWeb() || isMobile()));
+    FEATURE_CHARACTER_EDITOR.apply(this, !(isWeb() || isMobile()));
     FEATURE_HAXEUI.apply(this, FEATURE_ANIMATION_EDITOR.isEnabled(this)
       || FEATURE_CHART_EDITOR.isEnabled(this)
       || FEATURE_STAGE_EDITOR.isEnabled(this)
@@ -1014,9 +1015,13 @@ class Project extends HXProject
     // This doesn't seem to be of any use and it causes lime.utils.AssetCache to be re-compiled on every build.
     setHaxedef("lime_disable_assets_version");
 
-    // Enable stack trace tracking. Good for debugging but has a (minor) performance impact.
-    setHaxedef("HXCPP_CHECK_POINTER");
-    setHaxedef("HXCPP_STACK_LINE");
+    // Keep stack trace function names for CrashHandler, but skip per-pointer and
+    // per-line debug overhead in release builds for better CPU performance on mobile.
+    if (FEATURE_DEBUG_FUNCTIONS.isEnabled(this))
+    {
+      setHaxedef("HXCPP_CHECK_POINTER");
+      setHaxedef("HXCPP_STACK_LINE");
+    }
     setHaxedef("HXCPP_STACK_TRACE");
     setHaxedef("hscriptPos");
 

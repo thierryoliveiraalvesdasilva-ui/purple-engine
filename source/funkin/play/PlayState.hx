@@ -3777,6 +3777,11 @@ class PlayState extends MusicBeatSubState
     PauseSubState.reset();
     Countdown.reset();
 
+    // The input manager is a singleton. Without removing these callbacks every
+    // song would keep its old PlayState alive and still receive note input.
+    PreciseInputManager.instance.onInputPressed.remove(onKeyPress);
+    PreciseInputManager.instance.onInputReleased.remove(onKeyRelease);
+
     // Clear the static reference to this state.
     instance = null;
   }

@@ -89,8 +89,8 @@ public class CallbackUtil extends Extension
 		if (haxeObject != null)
 		{
 			Object[] _args = new Object[2];
-			args[0] = methodName;
-			args[1] = args;
+			_args[0] = methodName;
+			_args[1] = args;
 			haxeObject.call("dispatchCallback", _args);
 		}
 	}

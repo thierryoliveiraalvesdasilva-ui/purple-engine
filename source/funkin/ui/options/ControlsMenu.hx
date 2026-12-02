@@ -99,11 +99,11 @@ class ControlsMenu extends Page<OptionsState.OptionsMenuPageName>
 
       var item:TextMenuItem;
 
-      item = deviceList.createItem('Keyboard', AtlasFont.BOLD, selectDevice.bind(Keys));
+      item = deviceList.createItem(Language.get('controls.keyboard'), AtlasFont.BOLD, selectDevice.bind(Keys));
       item.x = FlxG.width / 2 - item.width - 30;
       item.y = (devicesBg.height - item.height) / 2;
 
-      item = deviceList.createItem('Gamepad', AtlasFont.BOLD, selectDevice.bind(Gamepad(FlxG.gamepads.firstActive.id)));
+      item = deviceList.createItem(Language.get('controls.gamepad'), AtlasFont.BOLD, selectDevice.bind(Gamepad(FlxG.gamepads.firstActive.id)));
       item.x = FlxG.width / 2 + 30;
       item.y = (devicesBg.height - item.height) / 2;
     }
@@ -126,43 +126,43 @@ class ControlsMenu extends Page<OptionsState.OptionsMenuPageName>
       if (currentHeader != "UI_" && name.indexOf("UI_") == 0)
       {
         currentHeader = "UI_";
-        headers.add(new AtlasText(0, y, "UI", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.ui'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
       else if (currentHeader != "NOTE_" && name.indexOf("NOTE_") == 0)
       {
         currentHeader = "NOTE_";
-        headers.add(new AtlasText(0, y, "NOTES", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.notes'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
       else if (currentHeader != "CUTSCENE_" && name.indexOf("CUTSCENE_") == 0)
       {
         currentHeader = "CUTSCENE_";
-        headers.add(new AtlasText(0, y, "CUTSCENE", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.cutscene'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
       else if (currentHeader != "FREEPLAY_" && name.indexOf("FREEPLAY_") == 0)
       {
         currentHeader = "FREEPLAY_";
-        headers.add(new AtlasText(0, y, "FREEPLAY", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.freeplay'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
       else if (currentHeader != "WINDOW_" && name.indexOf("WINDOW_") == 0)
       {
         currentHeader = "WINDOW_";
-        headers.add(new AtlasText(0, y, "WINDOW", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.window'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
       else if (currentHeader != "VOLUME_" && name.indexOf("VOLUME_") == 0)
       {
         currentHeader = "VOLUME_";
-        headers.add(new AtlasText(0, y, "VOLUME", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.volume'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
       else if (currentHeader != "DEBUG_" && name.indexOf("DEBUG_") == 0)
       {
         currentHeader = "DEBUG_";
-        headers.add(new AtlasText(0, y, "DEBUG", AtlasFont.BOLD)).screenCenter(X);
+        headers.add(new AtlasText(0, y, Language.get('controls.debug'), AtlasFont.BOLD)).screenCenter(X);
         y += spacer;
       }
 
@@ -287,7 +287,7 @@ class ControlsMenu extends Page<OptionsState.OptionsMenuPageName>
 
     for (item in controlGrid.members) item.updateDevice(currentDevice);
 
-    var cancel = device == Keys ? "Escape" : "Back";
+    var cancel = device == Keys ? Language.get('controls.escape') : Language.get('controls.back');
     // todo: alignment
     if (device == Keys)
     {

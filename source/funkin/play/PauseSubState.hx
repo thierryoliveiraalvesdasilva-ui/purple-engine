@@ -56,33 +56,33 @@ class PauseSubState extends MusicBeatSubState
    * Pause menu entries for when the game is paused during a song.
    */
   static final PAUSE_MENU_ENTRIES_STANDARD:Array<PauseMenuEntry> = [
-    {text: 'Resume', callback: resume},
+    {text: 'pause.resume', callback: resume},
     {
-      text: 'Restart Song',
+      text: 'pause.restartSong',
       callback: restartPlayState
     },
     {
-      text: 'Change Difficulty',
+      text: 'pause.changeDifficulty',
       callback: switchMode.bind(_, Difficulty)
     },
     {
-      text: 'Enable Practice Mode',
+      text: 'pause.enablePractice',
       callback: enablePracticeMode,
       filter: () -> !(PlayState.instance?.isPracticeMode ?? false)
     },
-    {text: 'Exit to Menu', callback: quitToMenu},
+    {text: 'pause.exitMenu', callback: quitToMenu},
   ];
 
   /**
    * Pause menu entries for when the game is paused in the Chart Editor preview.
    */
   static final PAUSE_MENU_ENTRIES_CHARTING:Array<PauseMenuEntry> = [
-    {text: 'Resume', callback: resume},
+    {text: 'pause.resume', callback: resume},
     {
-      text: 'Restart Song',
+      text: 'pause.restartSong',
       callback: restartPlayState
     },
-    {text: 'Return to Chart Editor', callback: quitToChartEditor},
+    {text: 'pause.chartEditor', callback: quitToChartEditor},
   ];
 
   /**
@@ -90,7 +90,7 @@ class PauseSubState extends MusicBeatSubState
    */
   static final PAUSE_MENU_ENTRIES_DIFFICULTY:Array<PauseMenuEntry> = [
     {
-      text: 'Back',
+      text: 'pause.back',
       callback: switchMode.bind(_, Standard)
     } // Other entries are added dynamically.
   ];
@@ -99,26 +99,26 @@ class PauseSubState extends MusicBeatSubState
    * Pause menu entries for when the game is paused during a video cutscene.
    */
   static final PAUSE_MENU_ENTRIES_VIDEO_CUTSCENE:Array<PauseMenuEntry> = [
-    {text: 'Resume', callback: resume},
+    {text: 'pause.resume', callback: resume},
     {
-      text: 'Skip Cutscene',
+      text: 'pause.skipCutscene',
       callback: skipVideoCutscene
     },
-    {text: 'Restart Cutscene', callback: restartVideoCutscene},
-    {text: 'Exit to Menu', callback: quitToMenu},
+    {text: 'pause.restartCutscene', callback: restartVideoCutscene},
+    {text: 'pause.exitMenu', callback: quitToMenu},
   ];
 
   /**
    * Pause menu entries for when the game is paused during a conversation.
    */
   static final PAUSE_MENU_ENTRIES_CONVERSATION:Array<PauseMenuEntry> = [
-    {text: 'Resume', callback: resume},
+    {text: 'pause.resume', callback: resume},
     {
-      text: 'Skip Dialogue',
+      text: 'pause.skipDialogue',
       callback: skipConversation
     },
-    {text: 'Restart Dialogue', callback: restartConversation},
-    {text: 'Exit to Menu', callback: quitToMenu},
+    {text: 'pause.restartDialogue', callback: restartConversation},
+    {text: 'pause.exitMenu', callback: quitToMenu},
   ];
 
   /**
@@ -484,17 +484,17 @@ class PauseSubState extends MusicBeatSubState
     metadata.add(metadataSong);
 
     metadataArtist = new FlxText(20, metadataSong.y + 32, camera.width - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x),
-      'Artist: ${Constants.DEFAULT_ARTIST}');
+      Language.get('pause.artist') + Constants.DEFAULT_ARTIST);
     metadataArtist.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, FlxTextAlign.RIGHT);
     if (PlayState.instance?.currentChart != null)
     {
-      metadataArtist.text = 'Artist: ${PlayState.instance.currentChart.songArtist}';
+      metadataArtist.text = Language.get('pause.artist') + PlayState.instance.currentChart.songArtist;
     }
     metadataArtist.scrollFactor.set(0, 0);
     metadata.add(metadataArtist);
 
     var metadataDifficulty:FlxText = new FlxText(20, metadataArtist.y + 32, camera.width - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x),
-      'Difficulty: ');
+      Language.get('pause.difficulty'));
     metadataDifficulty.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, FlxTextAlign.RIGHT);
     if (PlayState.instance?.currentDifficulty != null)
     {
@@ -504,12 +504,12 @@ class PauseSubState extends MusicBeatSubState
     metadata.add(metadataDifficulty);
 
     metadataDeaths = new FlxText(20, metadataDifficulty.y + 32, camera.width - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x),
-      '${PlayState.instance?.deathCounter} Blue Balls');
+      '${PlayState.instance?.deathCounter} ${Language.get('pause.deaths')}');
     metadataDeaths.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, FlxTextAlign.RIGHT);
     metadataDeaths.scrollFactor.set(0, 0);
     metadata.add(metadataDeaths);
 
-    metadataPractice = new FlxText(20, metadataDeaths.y + 32, camera.width - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x), 'PRACTICE MODE');
+    metadataPractice = new FlxText(20, metadataDeaths.y + 32, camera.width - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x), Language.get('pause.practiceMode'));
     metadataPractice.setFormat(Paths.font('vcr.ttf'), 32, FlxColor.WHITE, FlxTextAlign.RIGHT);
     metadataPractice.visible = PlayState.instance?.isPracticeMode ?? false;
     metadataPractice.scrollFactor.set(0, 0);
@@ -517,12 +517,12 @@ class PauseSubState extends MusicBeatSubState
 
     // Right side
     offsetText = new FlxText(20, metadataSong.y - 12, (camera.width + 10) - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x),
-      'Global Offset: ${Preferences.globalOffset ?? 0}ms');
+      Language.get('pause.globalOffset') + (Preferences.globalOffset ?? 0) + 'ms');
     offsetText.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, FlxTextAlign.RIGHT);
     offsetText.scrollFactor.set(0, 0);
 
     offsetTextInfo = new FlxText(20, offsetText.y + 16, (camera.width + 10) - Math.max(40, funkin.ui.FullScreenScaleMode.gameNotchSize.x),
-      'Hold SHIFT-UP/DOWN,\nto change the offset.');
+      Language.get('pause.offsetHint'));
     offsetTextInfo.setFormat(Paths.font('vcr.ttf'), 16, FlxColor.WHITE, FlxTextAlign.RIGHT);
     offsetTextInfo.scrollFactor.set(0, 0);
 
@@ -556,11 +556,11 @@ class PauseSubState extends MusicBeatSubState
       {
         if (PlayState.instance?.currentChart != null)
         {
-          metadataArtist.text = 'Charter: ${PlayState.instance.currentChart.charter ?? 'Unknown'}';
+          metadataArtist.text = Language.get('pause.charter') + (PlayState.instance.currentChart.charter ?? Language.get('pause.unknownCharter'));
         }
         else
         {
-          metadataArtist.text = 'Charter: ${Constants.DEFAULT_CHARTER}';
+          metadataArtist.text = Language.get('pause.charter') + Constants.DEFAULT_CHARTER;
         }
 
         FlxTween.tween(metadataArtist, {alpha: 1.0}, CHARTER_FADE_DURATION, {
@@ -583,11 +583,11 @@ class PauseSubState extends MusicBeatSubState
       {
         if (PlayState.instance?.currentChart != null)
         {
-          metadataArtist.text = 'Artist: ${PlayState.instance.currentChart.songArtist}';
+          metadataArtist.text = Language.get('pause.artist') + PlayState.instance.currentChart.songArtist;
         }
         else
         {
-          metadataArtist.text = 'Artist: ${Constants.DEFAULT_ARTIST}';
+          metadataArtist.text = Language.get('pause.artist') + Constants.DEFAULT_ARTIST;
         }
 
         FlxTween.tween(metadataArtist, {alpha: 1.0}, CHARTER_FADE_DURATION, {
@@ -745,14 +745,14 @@ class PauseSubState extends MusicBeatSubState
         {
           offset += (controls.UI_UP_P || controls.UI_UP) ? 1 : -1;
 
-          offsetText.text = 'Global Offset: ${Std.int(offset)}ms';
+          offsetText.text = Language.get('pause.globalOffset') + Std.int(offset) + 'ms';
         }
       }
       else
       {
         offset += ((controls.UI_UP_P || controls.UI_UP) ? 1 : -1) * (FlxG.elapsed * 30);
 
-        offsetText.text = 'Global Offset: ${Std.int(offset)}ms';
+        offsetText.text = Language.get('pause.globalOffset') + Std.int(offset) + 'ms';
       }
 
       if (offset > 1500) offset = 1500;
@@ -866,6 +866,14 @@ class PauseSubState extends MusicBeatSubState
     this.currentEntry = 0;
   }
 
+  /** Translate a known difficulty, keeping unknown/custom names untouched. */
+  static function difficultyLabel(difficulty:String):String
+  {
+    var key:String = 'difficulty.' + difficulty.toLowerCase();
+    var translated:String = Language.get(key);
+    return translated == key ? difficulty.toTitleCase() : translated;
+  }
+
   /**
    * Select which menu entries to display based on the current mode.
    */
@@ -887,7 +895,7 @@ class PauseSubState extends MusicBeatSubState
           var difficultiesInVariation = PlayState.instance.currentSong.listDifficulties(PlayState.instance.currentChart.variation, true);
           for (difficulty in difficultiesInVariation)
           {
-            entries.push({text: difficulty.toTitleCase(), callback: (state) -> changeDifficulty(state, difficulty)});
+            entries.push({text: difficultyLabel(difficulty), callback: (state) -> changeDifficulty(state, difficulty)});
           }
         }
 
@@ -933,7 +941,7 @@ class PauseSubState extends MusicBeatSubState
         // var yPos:Float = (140 * entryIndex) + 150;
         var yPos:Float = (105 * entryIndex) + 150;
 
-        var text:AtlasText = new AtlasText(110, yPos, entry.text, AtlasFont.BOLD);
+        var text:AtlasText = new AtlasText(110, yPos, Language.get(entry.text), AtlasFont.BOLD);
         text.scrollFactor.set(0, 0);
         text.alpha = 0;
         for (letter in text)
@@ -948,7 +956,7 @@ class PauseSubState extends MusicBeatSubState
         entry.sprite = text;
         #else
         var yPos:Float = 70 * entryIndex + 30;
-        var text:AtlasText = new AtlasText(0, yPos, entry.text, AtlasFont.BOLD);
+        var text:AtlasText = new AtlasText(0, yPos, Language.get(entry.text), AtlasFont.BOLD);
         text.scrollFactor.set(0, 0);
         text.alpha = 0;
         for (letter in text)
@@ -994,13 +1002,13 @@ class PauseSubState extends MusicBeatSubState
     switch (this.currentMode)
     {
       case Standard | Difficulty:
-        metadataDeaths.text = '${PlayState.instance?.deathCounter} Blue Balls';
+        metadataDeaths.text = '${PlayState.instance?.deathCounter} ${Language.get('pause.deaths')}';
       case Charting:
-        metadataDeaths.text = 'Chart Editor Preview';
+        metadataDeaths.text = Language.get('pause.chartPreview');
       case Conversation:
-        metadataDeaths.text = 'Dialogue Paused';
+        metadataDeaths.text = Language.get('pause.dialoguePaused');
       case Cutscene:
-        metadataDeaths.text = 'Video Paused';
+        metadataDeaths.text = Language.get('pause.videoPaused');
     }
   }
 

@@ -15,34 +15,28 @@ class SaveDataMenu extends Page<OptionsState.OptionsMenuPageName>
 
     add(items = new TextMenuList());
 
-    createItem("CLEAR SAVE DATA", openSaveDataPrompt);
+    createItem(Language.get('options.clearSaveData'), openSaveDataPrompt);
 
     #if FEATURE_NEWGROUNDS
     if (NewgroundsClient.instance.isLoggedIn())
     {
-      createItem("LOAD FROM NG", function()
+      createItem(Language.get('save.loadNG'), function()
       {
-        openConfirmPrompt("This will overwrite
-        \nALL your save data.
-        \nAre you sure?", "Overwrite",
+        openConfirmPrompt(Language.get('save.willOverwrite') + '\n' + Language.get('save.allYourData') + '\n' + Language.get('save.sure'), Language.get('common.overwrite'),
           () -> Save.loadFromNewgrounds(() -> FlxG.switchState(() -> new funkin.InitState())));
       });
 
-      createItem("SAVE TO NG", function()
+      createItem(Language.get('save.saveNG'), function()
       {
-        openConfirmPrompt("This will overwrite
-        \nALL save data saved
-        \non NG. Are you sure?", "Overwrite", function()
+        openConfirmPrompt(Language.get('save.willOverwrite') + '\n' + Language.get('save.allSavedData') + '\n' + Language.get('save.onNG'), Language.get('common.overwrite'), function()
         {
           Save.saveToNewgrounds();
         });
       });
 
-      createItem("CLEAR NG SAVE DATA", function()
+      createItem(Language.get('save.clearNG'), function()
       {
-        openConfirmPrompt("This will delete
-        \nALL save data saved
-        \non NG. Are you sure?", "Delete", function()
+        openConfirmPrompt(Language.get('save.willDelete') + '\n' + Language.get('save.allSavedData') + '\n' + Language.get('save.onNG'), Language.get('common.delete'), function()
         {
           funkin.api.newgrounds.NGSaveSlot.instance.clear();
         });
@@ -50,7 +44,7 @@ class SaveDataMenu extends Page<OptionsState.OptionsMenuPageName>
     }
     #end
 
-    createItem("EXIT", exit);
+    createItem(Language.get('options.exit'), exit);
   }
 
   function createItem(name:String, callback:Void->Void, fireInstantly = false)
@@ -79,7 +73,7 @@ class SaveDataMenu extends Page<OptionsState.OptionsMenuPageName>
   {
     if (prompt != null) return;
 
-    prompt = new Prompt(text, Custom(yesText, "Cancel"));
+    prompt = new Prompt(text, Custom(yesText, Language.get('common.cancel')));
     prompt.create();
     prompt.createBgFromMargin(100, 0xFFFAFD6D);
     prompt.back.scrollFactor.set(0, 0);
@@ -106,10 +100,7 @@ class SaveDataMenu extends Page<OptionsState.OptionsMenuPageName>
 
   public function openSaveDataPrompt()
   {
-    openConfirmPrompt("This will delete
-        \nALL your save data.
-        \nAre you sure?
-      ", "Delete", function()
+    openConfirmPrompt(Language.get('save.willDelete') + '\n' + Language.get('save.allYourData') + '\n' + Language.get('save.sure'), Language.get('common.delete'), function()
     {
       // Clear the save data.
       Save.clearData();

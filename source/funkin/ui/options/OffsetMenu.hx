@@ -235,16 +235,16 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
     add(items = new TextMenuList());
     add(preferenceItems = new FlxTypedSpriteGroup<FlxSprite>());
 
-    offsetItem = createPrefItemNumber('Offset (Global)', 'Offset (Global)', function(value:Float)
+    offsetItem = createPrefItemNumber(Language.get('offset.global'), Language.get('offset.global'), function(value:Float)
     {
       Preferences.globalOffset = Std.int(value);
     }, null, Preferences.globalOffset, -1500, 1500, 1.0, 2, 5);
-    createButtonItem('Reset Offset', function()
+    createButtonItem(Language.get('offset.reset'), function()
     {
       Preferences.globalOffset = 0;
       offsetItem.currentValue = Preferences.globalOffset;
     });
-    createButtonItem('Offset Calibration', function()
+    createButtonItem(Language.get('offset.calibration'), function()
     {
       // Reset calibration state and start another one.
 
@@ -256,21 +256,25 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
       @:privateAccess
       if (OptionsState.instance.optionsCodex.currentPage != this) return;
 
-      jumpInText.text = 'Press any key to the beat!';
+      jumpInText.text = Language.get('offset.pressAnyKey');
       #if mobile
-      jumpInText.text = 'Tap to the beat!';
+      jumpInText.text = Language.get('offset.tapToBeat');
       #end
 
       jumpInText.y = 100;
 
-      countText.text = 'Current Offset: 0ms';
+      countText.text = Language.get('offset.current') + '0ms';
 
       calibrating = true;
       MenuTypedList.pauseInput = true;
-      OptionsState.instance.drumsBG.pause();
-      OptionsState.instance.drumsBG.time = FlxG.sound.music.time;
-      OptionsState.instance.drumsBG.resume();
-      OptionsState.instance.drumsBG.fadeIn(1, 0, 1);
+      var drums:Null<FunkinSound> = OptionsState.instance?.drumsBG;
+      if (drums != null)
+      {
+        drums.pause();
+        drums.time = FlxG.sound.music.time;
+        drums.resume();
+        drums.fadeIn(1, 0, 1);
+      }
       canExit = false;
       differences = [];
       offsetLerp = 0;
@@ -285,7 +289,7 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
 
       _gotMad = false;
     });
-    createButtonItem('Test', function()
+    createButtonItem(Language.get('offset.test'), function()
     {
       // Reset testing state and start another one.
       // We do not reset the offset here, so the player can test their current offset.
@@ -297,9 +301,13 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
       testStrumline.noteData = [];
       testStrumline.nextNoteIndex = 0;
 
-      OptionsState.instance.drumsBG.pause();
-      OptionsState.instance.drumsBG.time = FlxG.sound.music.time;
-      OptionsState.instance.drumsBG.resume();
+      var testDrums:Null<FunkinSound> = OptionsState.instance?.drumsBG;
+      if (testDrums != null)
+      {
+        testDrums.pause();
+        testDrums.time = FlxG.sound.music.time;
+        testDrums.resume();
+      }
       localConductor.update(FlxG.sound.music.time, true);
 
       var floored = Math.floor(localConductor.currentBeatTime);
@@ -315,7 +323,7 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
 
       trace('Testing strumline at beat: ' + arrowBeat + ' diff: ' + diffBeats);
 
-      jumpInText.text = 'Hit the notes as they come in!';
+      jumpInText.text = Language.get('offset.hitNotes');
       #if mobile
       if (OptionsState.instance.hitbox != null) OptionsState.instance.hitbox.visible = true;
       if (!ControlsHandler.hasExternalInputDevice)
@@ -351,7 +359,8 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
       }
       #end
       MenuTypedList.pauseInput = true;
-      OptionsState.instance.drumsBG.fadeIn(1, 0, 1);
+      var testDrums:Null<FunkinSound> = OptionsState.instance?.drumsBG;
+      if (testDrums != null) testDrums.fadeIn(1, 0, 1);
       canExit = false;
       differences = [];
 
@@ -421,7 +430,8 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
     else
       FunkinSound.playOnce(Paths.sound('confirmMenu'));
     offsetItem.currentValue = Preferences.globalOffset;
-    OptionsState.instance.drumsBG.fadeOut(1, 0);
+    var drums:Null<FunkinSound> = OptionsState.instance?.drumsBG;
+    if (drums != null) drums.fadeOut(1, 0);
   }
 
   // Handles the exit for mobile devices.
@@ -536,17 +546,21 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
     _lastBeat = b;
 
     // Resync logic
+    var drums:Null<FunkinSound> = OptionsState.instance?.drumsBG;
     var diff:Float = Math.abs((FlxG.sound.music.time + localConductor.combinedOffset) - localConductor.songPosition);
-    var diffBg:Float = Math.abs(FlxG.sound.music.time - OptionsState.instance.drumsBG.time);
+    var diffBg:Float = drums == null ? 0 : Math.abs(FlxG.sound.music.time - drums.time);
     if (diff > 50 || diffBg > 50)
     {
       trace('Resyncing conductor: ' + (diff > diffBg ? diff : diffBg) + 'ms difference');
 
       // If the difference is greater than 50ms, we resync the conductor.
       localConductor.update(FlxG.sound.music.time, true);
-      OptionsState.instance.drumsBG.pause();
-      OptionsState.instance.drumsBG.time = FlxG.sound.music.time;
-      OptionsState.instance.drumsBG.resume();
+      if (drums != null)
+      {
+        drums.pause();
+        drums.time = FlxG.sound.music.time;
+        drums.resume();
+      }
       b = localConductor.currentBeatTime;
       _lastBeat = b;
     }
@@ -570,7 +584,7 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
 
       appliedOffsetLerp = FlxMath.lerp(_lastOffset, tempOffset, _offsetLerpTime);
 
-      countText.text = 'Current Offset: ' + Std.int(appliedOffsetLerp) + 'ms';
+      countText.text = Language.get('offset.current') + Std.int(appliedOffsetLerp) + 'ms';
 
       var toRemove:Array<ArrowData> = [];
       var _lastArrowBeat:Float = 0;
@@ -637,7 +651,7 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
 
         if (consistency > 40 && differences.length > 8)
         {
-          jumpInText.text = 'Try to be a little more consistent with your timing!';
+          jumpInText.text = Language.get('offset.consistent');
           differences = [];
           tempOffset = 0;
           appliedOffsetLerp = 0;
@@ -651,7 +665,7 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
 
         if (differences.length >= 30)
         {
-          jumpInText.text = 'Calibration complete!';
+          jumpInText.text = Language.get('offset.complete');
           Preferences.globalOffset = tempOffset;
           exitCalibration(false);
           return;
@@ -659,10 +673,10 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
 
         if (!_gotMad)
         {
-          if (Math.abs(actualMs) < 45) jumpInText.text = 'Great job';
+          if (Math.abs(actualMs) < 45) jumpInText.text = Language.get('offset.greatJob');
           else
-            jumpInText.text = 'Nice job';
-          if (differences.length < 8) jumpInText.text += ", keep going!";
+            jumpInText.text = Language.get('offset.niceJob');
+          if (differences.length < 8) jumpInText.text += Language.get('offset.keepGoing');
           else
             jumpInText.text += "!";
         }
@@ -823,7 +837,7 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
     if (noteDiff == 0)
     {
       // \n to signify a line break (because the original text has 3 lines)
-      jumpInText.text = 'Perfect!\n';
+      jumpInText.text = Language.get('offset.perfect');
       var notesplash:NoteSplash = new NoteSplash(NoteStyleRegistry.instance.fetchEntry(Constants.DEFAULT_NOTE_STYLE));
       notesplash.play(note.direction, 0);
       notesplash.setPosition(note.x, note.y);
@@ -831,10 +845,10 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
     }
     else
     {
-      jumpInText.text = noteDiff > 0 ? 'Early!\n' + noteDiff + 'ms' : 'Late!\n' + noteDiff + 'ms';
+      jumpInText.text = noteDiff > 0 ? Language.get('offset.early') + noteDiff + 'ms' : Language.get('offset.late') + noteDiff + 'ms';
     }
 
-    jumpInText.text += '\nAvg: ' + Std.int(getAverage()) + 'ms';
+    jumpInText.text += Language.get('offset.avg') + Std.int(getAverage()) + 'ms';
 
     testStrumline.hitNote(note);
   }
@@ -917,6 +931,12 @@ class OffsetMenu extends Page<OptionsState.OptionsMenuPageName>
   {
     MenuTypedList.pauseInput = false;
     exitCalibration(true);
+
+    // The manager is a singleton, so leaving the callbacks registered would keep
+    // this page alive and feed input to an already-destroyed menu.
+    PreciseInputManager.instance.onInputPressed.remove(onKeyPress);
+    PreciseInputManager.instance.onInputReleased.remove(onKeyRelease);
+
     super.destroy();
   }
 }

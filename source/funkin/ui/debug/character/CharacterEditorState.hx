@@ -36,6 +36,7 @@ import haxe.ui.containers.dialogs.MessageBox.MessageBoxType;
 import haxe.ui.containers.menus.MenuBar;
 import haxe.ui.containers.menus.MenuItem;
 import haxe.ui.core.Screen;
+import haxe.ui.data.ArrayDataSource;
 import haxe.ui.events.UIEvent;
 import haxe.ui.notifications.NotificationManager;
 import haxe.ui.notifications.NotificationType;
@@ -267,6 +268,7 @@ class CharacterEditorState extends UIState
     addAnimationButton = charWindow.findComponent('addAnimationButton', Button);
 
     bindFieldChanges();
+    setupRenderTypeOptions();
     addAnimationButton.onClick = function(_) openAnimationDialog(-1);
   }
 
@@ -284,8 +286,30 @@ class CharacterEditorState extends UIState
    */
   function deferFieldChange(callback:Void->Void):Void
   {
-    if (blockInput) return;
+    if (blockInput || charData == null) return;
     haxe.Timer.delay(callback, 0);
+  }
+
+  /**
+   * The XML must not contain <data> for this stepper: HaxeUI validates the
+   * dataSource while the screen is already validating and throws
+   * "syncValidation returned too many times" on mobile. Populate it one frame
+   * later, after the initial validation has finished.
+   */
+  function setupRenderTypeOptions():Void
+  {
+    if (charRenderTypeStepper == null) return;
+
+    haxe.Timer.delay(() ->
+    {
+      if (charRenderTypeStepper == null) return;
+
+      var dataSource = new ArrayDataSource<Dynamic>();
+      dataSource.add({text: 'Sparrow', value: 'Sparrow'});
+      dataSource.add({text: 'Texture Atlas', value: 'Texture Atlas'});
+      charRenderTypeStepper.dataSource = dataSource;
+      charRenderTypeStepper.selectedIndex = 0;
+    }, 0);
   }
 
   function bindFieldChanges():Void
@@ -666,12 +690,12 @@ class CharacterEditorState extends UIState
   function getRenderTypeValue():String
   {
     if (charRenderTypeStepper == null) return Std.string(charData?.renderType ?? 'sparrow');
-    var val:String = Std.string(charRenderTypeStepper.value);
-    return switch (val.toLowerCase())
+
+    return switch (charRenderTypeStepper.selectedIndex)
     {
-      case 'texture atlas', 'animateatlas': 'animateatlas';
-      case 'multi-sparrow', 'multisparrow': 'multisparrow';
-      case 'multi-texture atlas', 'multianimateatlas': 'multianimateatlas';
+      case 1: 'animateatlas';
+      case 2: 'multisparrow';
+      case 3: 'multianimateatlas';
       default: 'sparrow';
     };
   }

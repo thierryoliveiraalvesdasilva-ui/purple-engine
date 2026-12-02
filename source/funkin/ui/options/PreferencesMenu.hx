@@ -109,77 +109,77 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
   function createPrefItems():Void
   {
     #if FEATURE_NAUGHTYNESS
-    createPrefItemCheckbox('Naughtyness', 'When enabled, raunchy content (such as swearing, etc.) is displayed.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.naughtyness'), Language.get('pref.naughtyness.desc'), function(value:Bool):Void
     {
       Preferences.naughtyness = value;
     }, Preferences.naughtyness);
     #end
-    createPrefItemCheckbox('Downscroll', 'When enabled, notes move downwards toward the strumline at the bottom of the screen.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.downscroll'), Language.get('pref.downscroll.desc'), function(value:Bool):Void
     {
       Preferences.downscroll = value;
     },
       Preferences.downscroll, #if mobile ControlsHandler.hasExternalInputDevice
       || Preferences.controlsScheme != FunkinHitboxControlSchemes.Arrows #end);
-    createPrefItemPercentage('Strumline Background', 'Show a semi-transparent background behind the strumline.', function(value:Int):Void
+    createPrefItemPercentage(Language.get('pref.strumlineBackground'), Language.get('pref.strumlineBackground.desc'), function(value:Int):Void
     {
       Preferences.strumlineBackgroundOpacity = value;
     }, Preferences.strumlineBackgroundOpacity);
     #if FEATURE_HAPTICS
-    createPrefItemEnum('Haptics', 'When enabled, the game plays haptic feedback effects.', [
-      "All" => HapticsMode.ALL,
-      "Notes Only" => HapticsMode.NOTES_ONLY,
-      "None" => HapticsMode.NONE,
+    createPrefItemEnum(Language.get('pref.haptics'), Language.get('pref.haptics.desc'), [
+      Language.get('common.all') => HapticsMode.ALL,
+      Language.get('common.notesOnly') => HapticsMode.NOTES_ONLY,
+      Language.get('common.none') => HapticsMode.NONE,
     ], function(key:String, value:HapticsMode):Void
     {
       Preferences.hapticsMode = value;
     }, switch (Preferences.hapticsMode)
       {
         case HapticsMode.NOTES_ONLY:
-          "Notes Only";
+          Language.get('common.notesOnly');
         case HapticsMode.NONE:
-          "None";
+          Language.get('common.none');
         default:
-          "All";
+          Language.get('common.all');
       });
-    createPrefItemNumber('Haptics Intensity', 'Intensity multiplier for all haptic feedback effects.', function(value:Float)
+    createPrefItemNumber(Language.get('pref.hapticsIntensity'), Language.get('pref.hapticsIntensity.desc'), function(value:Float)
     {
       Preferences.hapticsIntensityMultiplier = value;
     }, null, Preferences.hapticsIntensityMultiplier, 0.1, 5, 0.1, 1);
     #end
-    createPrefItemCheckbox('Flashing Lights', 'When disabled, flashing effects are dampened. Useful for people with photosensitive epilepsy.',
+    createPrefItemCheckbox(Language.get('pref.flashingLights'), Language.get('pref.flashingLights.desc'),
       function(value:Bool):Void
       {
         Preferences.flashingLights = value;
       }, Preferences.flashingLights);
-    createPrefItemCheckbox('Camera Zooms', 'When enabled, the camera bounces during songs.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.cameraZooms'), Language.get('pref.cameraZooms.desc'), function(value:Bool):Void
     {
       Preferences.zoomCamera = value;
     }, Preferences.zoomCamera);
-    createPrefItemCheckbox('Subtitles', 'When enabled, subtitles appear during some songs and cutscenes.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.subtitles'), Language.get('pref.subtitles.desc'), function(value:Bool):Void
     {
       Preferences.subtitles = value;
     }, Preferences.subtitles);
     #if FEATURE_DEBUG_DISPLAY
     // note: technically we can do DebugDisplayMode.Advanced => DebugDisplayMode.Advanced, etc. here, but that's a bit headache inducing.
-    createPrefItemEnum('Debug Display', 'When enabled, FPS and other debug stats are displayed.', [
-      "Advanced" => DebugDisplayMode.Advanced,
-      "Simple" => DebugDisplayMode.Simple,
-      "Off" => DebugDisplayMode.Off
+    createPrefItemEnum(Language.get('pref.debugDisplay'), Language.get('pref.debugDisplay.desc'), [
+      Language.get('common.advanced') => DebugDisplayMode.Advanced,
+      Language.get('common.simple') => DebugDisplayMode.Simple,
+      Language.get('common.off') => DebugDisplayMode.Off
     ], (key:String, value:DebugDisplayMode) ->
       {
         Preferences.debugDisplay = value;
       }, Preferences.debugDisplay);
-    createPrefItemPercentage('Debug Display BG', "Adjust the debug display's background opacity.", function(value:Int):Void
+    createPrefItemPercentage(Language.get('pref.debugDisplayBG'), Language.get('pref.debugDisplayBG.desc'), function(value:Int):Void
     {
       Preferences.debugDisplayBGOpacity = value;
     }, Preferences.debugDisplayBGOpacity);
     #end
     #if !mobile
-    createPrefItemCheckbox('Pause on Unfocus', 'When enabled, the game automatically pauses when losing focus.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.pauseOnUnfocus'), Language.get('pref.pauseOnUnfocus.desc'), function(value:Bool):Void
     {
       Preferences.autoPause = value;
     }, Preferences.autoPause);
-    createPrefItemCheckbox('Launch in Fullscreen', 'When enabled, the game automatically starts up in fullscreen mode.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.fullscreen'), Language.get('pref.fullscreen.desc'), function(value:Bool):Void
     {
       Preferences.autoFullscreen = value;
     }, Preferences.autoFullscreen);
@@ -187,10 +187,10 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
 
     // disable on mobile and web since it barely has any effect
     #if !(mobile || web)
-    createPrefItemEnum('VSync', "When enabled, the game attempts to match the framerate with your monitor's refresh rate.", [
-      "Off" => WindowVSyncMode.OFF,
-      "On" => WindowVSyncMode.ON,
-      "Adaptive" => WindowVSyncMode.ADAPTIVE,
+    createPrefItemEnum(Language.get('pref.vsync'), Language.get('pref.vsync.desc'), [
+      Language.get('common.off') => WindowVSyncMode.OFF,
+      Language.get('common.on') => WindowVSyncMode.ON,
+      Language.get('common.adaptive') => WindowVSyncMode.ADAPTIVE,
     ], function(key:String, value:WindowVSyncMode):Void
     {
       trace("Setting vsync mode to " + key);
@@ -198,18 +198,18 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
     }, switch (Preferences.vsyncMode)
       {
         case WindowVSyncMode.OFF:
-          "Off";
+          Language.get('common.off');
         case WindowVSyncMode.ON:
-          "On";
+          Language.get('common.on');
         case WindowVSyncMode.ADAPTIVE:
-          "Adaptive";
+          Language.get('common.adaptive');
       });
-    createPrefItemCheckbox('Unlocked Framerate', 'When enabled, the framerate is unlocked.\nThis setting is mutually exclusive with FPS.',
+    createPrefItemCheckbox(Language.get('pref.unlockedFramerate'), Language.get('pref.unlockedFramerate.desc'),
       function(value:Bool):Void
       {
         Preferences.unlockedFramerate = value;
       }, Preferences.unlockedFramerate);
-    createPrefItemNumber('FPS', 'The maximum framerate that the game targets.\nThis setting is mutually exclusive with Unlocked Framerate.',
+    createPrefItemNumber(Language.get('pref.fps'), Language.get('pref.fps.desc'),
       function(value:Float)
       {
         Preferences.framerate = Std.int(value);
@@ -217,22 +217,22 @@ class PreferencesMenu extends Page<OptionsState.OptionsMenuPageName>
     #end
 
     #if FEATURE_SCREENSHOTS
-    createPrefItemCheckbox('Hide Mouse', 'When enabled, the mouse is hidden while taking a screenshot.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.hideMouse'), Language.get('pref.hideMouse.desc'), function(value:Bool):Void
     {
       Preferences.shouldHideMouse = value;
     }, Preferences.shouldHideMouse);
-    createPrefItemCheckbox('Fancy Preview', 'When enabled, a preview is shown after taking a screenshot.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.fancyPreview'), Language.get('pref.fancyPreview.desc'), function(value:Bool):Void
     {
       Preferences.fancyPreview = value;
     }, Preferences.fancyPreview);
-    createPrefItemCheckbox('Preview on Save', 'When enabled, the preview is only shown after a screenshot is saved.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.previewOnSave'), Language.get('pref.previewOnSave.desc'), function(value:Bool):Void
     {
       Preferences.previewOnSave = value;
     }, Preferences.previewOnSave);
     #end
 
     #if FEATURE_DISCORD_RPC
-    createPrefItemCheckbox('Discord RPC', 'Toggles Discord RPC.', function(value:Bool):Void
+    createPrefItemCheckbox(Language.get('pref.discordRPC'), Language.get('pref.discordRPC.desc'), function(value:Bool):Void
     {
       Preferences.enabledDiscordRPC = value;
     }, Preferences.enabledDiscordRPC);
